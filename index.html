@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Highspot AutoDocs ROI Calculator</title>
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-50 py-12 px-4">
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useMemo } = React;
+
+        const AutoDocsCalculator = () => {
+            // --- State / Inputs ---
+            const [repCount, setRepCount] = useState(100);
+            const [manualMinutes, setManualMinutes] = useState(240); // 4 hours in mins
+            const [autoMinutes, setAutoMinutes] = useState(15);      // 15 mins slider
+            const [decksPerYear, setDecksPerYear] = useState(24); 
+            const [repSalary, setRepSalary] = useState(125000); 
+
+            // --- Constants ---
+            const WORKING_HOURS_YEAR = 2080;
+
+            // --- Calculations ---
+            const hourlyRate = useMemo(() => repSalary / WORKING_HOURS_YEAR, [repSalary]);
+
+            // Convert everything to hours for the final cost math
+            const manualHoursPerYear = useMemo(() => {
+                return (manualMinutes / 60) * decksPerYear * repCount;
+            }, [manualMinutes, decksPerYear, repCount]);
+
+            const autoHoursPerYear = useMemo(() => {
+                return (autoMinutes / 60) * decksPerYear * repCount;
+            }, [autoMinutes, decksPerYear, repCount]);
+
+            const annualSavings = (manualHoursPerYear - autoHoursPerYear) * hourlyRate;
+            const hoursReclaimed = manualHoursPerYear - autoHoursPerYear;
+
+            const formatter = new Intl.NumberFormat('en-US', {
+                style: 'currency', currency: 'USD', maximumFractionDigits: 0,
+            });
+
+            return (
+                <div class="max-w-4xl mx-auto bg-white rounded-xl shadow-xl overflow-hidden border border-gray-200 font-sans">
+                    <div class="bg-blue-700 p-8 text-white text-center">
+                        <h1 class="text-3xl font-black uppercase italic tracking-tighter">AutoDocs Value Engine</h1>
+                        <p class="text-blue-100 opacity-90 mt-2 font-medium">Transition from Manual Labour to Automated Selling</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-0">
+                        {/* Left Side: Inputs */}
+                        <div class="p-8 space-y-8 bg-white">
+                            <h2 class="text-xs font-black text-gray-400 uppercase tracking-widest border-b pb-2">Business Variables</h2>
+                            
+                            <div class="space-y-4">
+                                <div>
+                                    <div class="flex justify-between mb-2">
+                                        <label class="text-sm font-bold text-gray-700 uppercase">Sales Reps</label>
+                                        <span class="text-blue-600 font-black">{repCount}</span>
+                                    </div>
+                                    <input type="range" min="1" max="500" value={repCount} onChange={(e) => setRepCount(Number(e.target.value))} class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-blue-600" />
+                                </div>
+
+                                <div>
+                                    <div class="flex justify-between mb-2">
+                                        <label class="text-sm font-bold text-gray-700 uppercase tracking-tight">Manual Build Time (Mins)</label>
+                                        <span class="text-red-500 font-black">{manualMinutes}m</span>
+                                    </div>
+                                    <input type="range" min="15" max="480" step="15" value={manualMinutes} onChange={(e) => setManualMinutes(Number(e.target.value))} class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-red-500" />
+                                    <p class="text-[10px] text-gray-400 mt-1 uppercase italic">Current: {(manualMinutes/60).toFixed(1)} Hours</p>
+                                </div>
+
+                                <div>
+                                    <div class="flex justify-between mb-2">
+                                        <label class="text-sm font-bold text-gray-700 uppercase tracking-tight">AutoDocs Build Time (Mins)</label>
+                                        <span class="text-green-500 font-black">{autoMinutes}m</span>
+                                    </div>
+                                    <input type="range" min="1" max="60" step="1" value={autoMinutes} onChange={(e) => setAutoMinutes(Number(e.target.value))} class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-green-500" />
+                                </div>
+
+                                <div>
+                                    <div class="flex justify-between mb-2">
+                                        <label class="text-sm font-bold text-gray-700 uppercase">Decks Per Year</label>
+                                        <span class="text-blue-600 font-black">{decksPerYear}</span>
+                                    </div>
+                                    <input type="range" min="1" max="100" value={decksPerYear} onChange={(e) => setDecksPerYear(Number(e.target.value))} class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-blue-600" />
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* Right Side: Results */}
+                        <div class="bg-gray-900 p-8 flex flex-col justify-center text-white">
+                            <div class="text-center mb-8">
+                                <h3 class="text-blue-400 text-xs font-black uppercase tracking-[0.2em] mb-2">Net Efficiency Gains</h3>
+                                <div class="text-6xl font-black tracking-tighter text-white leading-none">
+                                    {formatter.format(annualSavings)}
+                                </div>
+                                <p class="text-gray-400 text-sm mt-4 uppercase tracking-widest font-bold italic">Annual Cost Avoidance</p>
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-4 border-t border-gray-800 pt-8">
+                                <div class="text-center border-r border-gray-800">
+                                    <p class="text-[10px] text-blue-400 font-black uppercase mb-1">Selling Time Found</p>
+                                    <p class="text-2xl font-black">{hoursReclaimed.toLocaleString()} <span class="text-sm font-normal text-gray-500">hrs</span></p>
+                                </div>
+                                <div class="text-center">
+                                    <p class="text-[10px] text-blue-400 font-black uppercase mb-1">Time Saved Per Deck</p>
+                                    <p class="text-2xl font-black">{manualMinutes - autoMinutes} <span class="text-sm font-normal text-gray-500">min</span></p>
+                                </div>
+                            </div>
+
+                            <div class="mt-8 bg-blue-600/10 border border-blue-500/20 p-4 rounded-lg">
+                                <p class="text-xs text-blue-200 leading-relaxed italic text-center">
+                                    "By reducing deck creation from {manualMinutes}m to {autoMinutes}m, you're enabling reps to focus on the moments that matter."
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<AutoDocsCalculator />);
+    </script>
+</body>
+</html>
